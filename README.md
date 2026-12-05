@@ -32,4 +32,4 @@ python app.py
 - **手机端**：确保手机与电脑处于同一 WiFi 网络下，在手机浏览器输入 http://[电脑的局域网IP]:5000 即可访问。
 
 ## 🔗 相关链接
-- 项目演示网页（GitHub Pages）: https://mao4815.github.io/handreading-recognition/
+- 项目演示网页（GitHub Pages）: [https://mao4815.github.io/handreading-recognition/](https://github.com/mao4815/handreading-recognition)
