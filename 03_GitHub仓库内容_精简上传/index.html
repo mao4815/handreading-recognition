@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>手写数字与字母识别系统 | 深度学习期末项目</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #312e81;
+      --soft: #eef2ff;
+      --green: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(99, 102, 241, .16), transparent 30%),
+        radial-gradient(circle at 92% 12%, rgba(14, 165, 233, .14), transparent 28%),
+        linear-gradient(180deg, #f8fafc, #eef2ff);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      line-height: 1.7;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 44px 20px 60px; }
+    .hero {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, .12);
+      padding: 44px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0 0 auto; height: 5px;
+      background: linear-gradient(90deg, #6366f1, #0ea5e9, #22c55e);
+    }
+    .eyebrow { color: var(--primary); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 8px; }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.2; letter-spacing: -.02em; color: var(--primary-dark); }
+    .subtitle { color: var(--muted); font-size: 16px; margin: 12px 0 0; }
+    .members { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .member { background: var(--soft); color: var(--primary-dark); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 22px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+    .stat strong { display: block; color: var(--green); font-size: 24px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .section { margin-top: 26px; background: rgba(255,255,255,.9); border: 1px solid rgba(255,255,255,.9); border-radius: 22px; box-shadow: 0 16px 40px rgba(15,23,42,.07); padding: 28px 30px; }
+    h2 { margin: 0 0 14px; font-size: 22px; color: var(--primary-dark); }
+    h3 { margin: 18px 0 8px; font-size: 16px; color: var(--primary); }
+    p { margin: 8px 0; color: #334155; }
+    ul { margin: 8px 0 0; padding-left: 1.25em; color: #334155; }
+    li { margin: 4px 0; }
+    .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .shots img { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+    .game-shots { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; margin-top: 16px; align-items: start; }
+    .game-shots img { width: 100%; border-radius: 14px; border: 1px solid rgba(15, 23, 42, .16); background: #070b18; box-shadow: 0 16px 36px rgba(15, 23, 42, .16); }
+    .demo { width: 100%; max-width: 720px; display: block; margin: 16px auto 0; border-radius: 16px; border: 1px solid var(--line); }
+    .note { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 14px; padding: 12px 16px; font-size: 13px; margin-top: 16px; }
+    code { background: #f1f5f9; border-radius: 6px; padding: 2px 6px; font-family: Consolas, monospace; font-size: 13px; }
+    a { color: var(--primary); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .links a { text-decoration: none; background: var(--primary); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .links a.secondary { background: var(--soft); color: var(--primary-dark); }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+    @media (max-width: 720px) {
+      .hero { padding: 28px 20px; border-radius: 20px; }
+      .section { padding: 22px 18px; }
+      .shots { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Deep Learning · Final Project</p>
+      <h1>手写数字与字母识别系统</h1>
+      <p class="subtitle">基于 CNN + Flask 的真实场景手写字符识别，并做成可以玩的 <strong>AI 手写街机</strong>：画板手写、倒计时、连击、生命值与 Top-3 候选。</p>
+      <div class="members">
+        <span class="member">毛若一 0241121851</span>
+        <span class="member">张言若 0241121845</span>
+        <span class="member">张运柠 0241121863</span>
+      </div>
+      <div class="grid">
+        <div class="stat"><strong>99.16%</strong><span>DigitNet · MNIST 测试准确率</span></div>
+        <div class="stat"><strong>89.86%</strong><span>LetterNet · EMNIST Letters 测试准确率</span></div>
+        <div class="stat"><strong>8 / 9</strong><span>真实手写照片单字符识别通过</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>AI 手写街机 · 你写我猜</h2>
+      <p>系统给出目标字符，用户在网页画板上手写，AI 实时识别。答对加分、累积连击；答错扣一条命；60 秒内冲刺最高分。支持数字关、字母关和混合关，右侧实时显示置信度与 Top-3 候选。</p>
+      <div class="game-shots">
+        <img src="assets/game_start.png" alt="AI 手写街机开始界面">
+        <img src="assets/game_demo.png" alt="AI 手写街机游戏界面">
+      </div>
+      <div class="note">
+        街机模式需要本地运行 Flask 才能交互；这个 GitHub Pages 页面只展示截图和静态介绍。
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>经典照片识别演示</h2>
+      <p>下面是一次完整的页面演示：选择数字 / 字母模式，上传手写图片，页面返回字符和置信度。</p>
+      <img class="demo" src="assets/demo.gif" alt="手写数字与字母识别演示 GIF">
+      <div class="note">
+        这是静态项目主页，GIF 展示的是本地 Flask 应用的真实页面。GitHub Pages 不能运行 Flask / PyTorch；
+        如需交互识别，请克隆仓库后在本地运行 <code>python app.py</code>。
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>核心设计</h2>
+      <h3>1. 数字 / 字母双模型</h3>
+      <p>数字分支使用 MNIST 训练 DigitNet，字母分支使用 EMNIST Letters 训练 LetterNet。用户先选择识别类型，避免 0/O、1/I、5/S 等数字与字母互相干扰。</p>
+      <h3>2. 面向手机照片的预处理</h3>
+      <p>HSV 饱和度 + 亮度联合提取笔迹，连通域筛选去掉纸张透字和桌面边缘，合并分离笔画，裁剪后缩放到 20×20 并放到 28×28 黑底中央。</p>
+      <h3>3. 5 视图 TTA</h3>
+      <p>推理时对原图、±8° 旋转、±1 像素平移共 5 个视图取平均概率，降低轻微倾斜或裁剪误差带来的影响。</p>
+      <h3>4. 游戏化交互</h3>
+      <p>HTML5 Canvas 画板 + Pointer Events 手写，60 秒倒计时、3 条命、连击、音效、撒花和本机排行榜；新增 <code>/api/predict</code> JSON 接口，返回字符、置信度和 Top-3 候选。</p>
+      <div class="shots">
+        <img src="assets/digit_5.png" alt="数字 5 识别结果">
+        <img src="assets/letter_A.png" alt="字母 A 识别结果">
+        <img src="assets/letter_X.png" alt="字母 X 识别结果">
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>仓库内容</h2>
+      <ul>
+        <li><code>final-project/</code>：最终项目代码、三个模型、训练脚本、报告、PPT、Demo GIF</li>
+        <li><code>experiments/</code>：深度学习四次实验的报告 PDF、代码与结果</li>
+        <li><code>final-project/report/</code>：学习报告 Word / PDF、代码 PDF、LaTeX 源码</li>
+        <li><code>final-project/presentation/</code>：答辩 PPT 与 PDF</li>
+      </ul>
+      <div class="links">
+        <a href="https://github.com/mao4815/handreading-recognition">GitHub 仓库</a>
+        <a class="secondary" href="final-project/report/学习报告.pdf">学习报告 PDF</a>
+        <a class="secondary" href="final-project/report/代码.pdf">代码 PDF</a>
+        <a class="secondary" href="final-project/presentation/项目汇报.pdf">答辩 PPT PDF</a>
+      </div>
+    </section>
+
+    <footer>
+      内蒙古大学电子信息工程学院 · 2026 秋季《深度学习》期末项目
+    </footer>
+  </main>
+</body>
+</html>

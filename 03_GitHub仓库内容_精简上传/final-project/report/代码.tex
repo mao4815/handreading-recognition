@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+
+\definecolor{mainblue}{HTML}{312E81}
+\definecolor{accent}{HTML}{4F46E5}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codegray}{HTML}{64748B}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small 深度学习期末项目 ｜ 手写数字与字母识别}
+\fancyfoot[C]{\small 第 \thepage 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  stepnumber=1,
+  numbersep=6pt,
+  backgroundcolor=\color{codebg},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  frame=single,
+  rulecolor=\color{gray!30},
+  tabsize=4,
+  captionpos=b,
+  breaklines=true,
+  breakatwhitespace=false,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{codegray},
+  stringstyle=\color{teal},
+  extendedchars=false
+}
+
+\title{\vspace{-1.5cm}\textbf{\color{mainblue}《深度学习》期末 AI 项目}\\[0.3cm]
+\Huge\textbf{\color{mainblue}代码清单}}
+\author{
+  基于 CNN 与 Flask 的手写数字 / 字母识别系统\\[0.3cm]
+  毛若一 0241121851 \quad 张言若 0241121845 \quad 张运柠 0241121863\\[0.2cm]
+  \url{https://github.com/mao4815/handreading-recognition}
+}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\vspace{1cm}
+\begin{center}
+\large 本文件为项目源代码的 LaTeX 排版版本，建议使用 \textbf{XeLaTeX} 编译。
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{app.py：Flask 后端}
+\lstinputlisting[language=Python]{../app.py}
+
+\section{train\_digit.py：数字模型训练}
+\lstinputlisting[language=Python]{../train_digit.py}
+
+\section{train\_letter.py：字母模型基础训练}
+\lstinputlisting[language=Python]{../train_letter.py}
+
+\section{train\_letter\_mixed.py：混合字母模型训练}
+\lstinputlisting[language=Python]{../train_letter_mixed.py}
+
+\section{templates/game.html：AI 手写街机页面}
+\lstinputlisting[language=HTML]{../templates/game.html}
+
+\section{templates/index.html：照片识别页面}
+\lstinputlisting[language=HTML]{../templates/index.html}
+
+\section{static/game.css：街机页面样式}
+\lstinputlisting[language={}]{../static/game.css}
+
+\section{static/game.js：街机交互逻辑}
+\lstinputlisting[language={}]{../static/game.js}
+
+\section{static/style.css：照片识别页样式}
+\lstinputlisting[language={}]{../static/style.css}
+
+\section{requirements.txt：运行依赖}
+\lstinputlisting[language={}]{../requirements.txt}
+
+\end{document}

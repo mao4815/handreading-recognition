@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b18">
+    <title>AI 手写街机 · 你写我猜</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
+</head>
+<body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark">AI</span>
+            <span>
+                <strong>手写街机</strong>
+                <small>WRITE · GUESS · COMBO</small>
+            </span>
+        </a>
+        <nav class="nav">
+            <a class="nav-link active" href="{{ url_for('index') }}">街机模式</a>
+            <a class="nav-link" href="{{ url_for('classic') }}">照片识别</a>
+            <button class="icon-btn" id="soundBtn" type="button" title="音效开关">🔊</button>
+        </nav>
+    </header>
+
+    <main class="game-shell">
+        <section class="hud">
+            <div class="hud-card">
+                <span class="hud-label">SCORE</span>
+                <strong id="score">0</strong>
+            </div>
+            <div class="hud-card">
+                <span class="hud-label">COMBO</span>
+                <strong id="combo">x0</strong>
+            </div>
+            <div class="hud-card">
+                <span class="hud-label">TIME</span>
+                <strong id="time">60</strong>
+            </div>
+            <div class="hud-card lives-card">
+                <span class="hud-label">LIVES</span>
+                <strong id="lives">♥♥♥</strong>
+            </div>
+        </section>
+
+        <section class="stage">
+            <aside class="side-panel prompt-panel">
+                <p class="panel-kicker">YOUR MISSION</p>
+                <p class="prompt-label">请写出</p>
+                <div class="prompt-char" id="promptChar">?</div>
+                <p class="prompt-sub" id="promptSub">准备好了吗？</p>
+
+                <div class="mission-meta">
+                    <div><span>模式</span><strong id="modeLabel">数字关</strong></div>
+                    <div><span>题号</span><strong id="roundLabel">0</strong></div>
+                    <div><span>最高分</span><strong id="highScore">0</strong></div>
+                </div>
+
+                <div class="mini-rules">
+                    <p>写大一点、居中一点，AI 更容易认出来。</p>
+                    <p>连击越高，单题得分越高。</p>
+                </div>
+
+                <button class="ghost-btn" id="restartBtn" type="button">重新开始</button>
+            </aside>
+
+            <section class="canvas-card">
+                <div class="canvas-head">
+                    <span class="live-dot"></span>
+                    <span>LIVE CANVAS</span>
+                    <span class="canvas-hint">鼠标 / 手指书写</span>
+                </div>
+                <div class="canvas-wrap">
+                    <canvas id="board" width="640" height="640"></canvas>
+                    <div class="scanline" aria-hidden="true"></div>
+                    <div class="canvas-corner tl"></div>
+                    <div class="canvas-corner tr"></div>
+                    <div class="canvas-corner bl"></div>
+                    <div class="canvas-corner br"></div>
+                </div>
+                <div class="canvas-actions">
+                    <button class="primary-btn" id="submitBtn" type="button">
+                        <span>提交给 AI</span>
+                        <kbd>Enter</kbd>
+                    </button>
+                    <button class="ghost-btn small" id="undoBtn" type="button">撤销 <kbd>Z</kbd></button>
+                    <button class="ghost-btn small" id="clearBtn" type="button">清空 <kbd>C</kbd></button>
+                </div>
+            </section>
+
+            <aside class="side-panel ai-panel">
+                <p class="panel-kicker">AI CO-PILOT</p>
+                <div class="ai-status">
+                    <span class="ai-orb" id="aiOrb"></span>
+                    <div>
+                        <strong id="aiStatus">等待落笔</strong>
+                        <small id="aiHint">画完点击“提交给 AI”</small>
+                    </div>
+                </div>
+
+                <div class="confidence-block">
+                    <div class="confidence-head">
+                        <span>置信度</span>
+                        <strong id="confidence">--</strong>
+                    </div>
+                    <div class="confidence-track"><div class="confidence-fill" id="confidenceFill"></div></div>
+                </div>
+
+                <div class="top3">
+                    <p class="top3-title">TOP 3 候选</p>
+                    <div class="top3-row" id="top3Row">
+                        <div class="top3-empty">等待识别结果…</div>
+                    </div>
+                </div>
+
+                <div class="ai-log" id="aiLog">
+                    <p>AI 已就绪。先写一个字符吧。</p>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <div class="overlay" id="startOverlay">
+        <div class="modal start-modal">
+            <p class="modal-kicker">DEEP LEARNING ARCADE</p>
+            <h1>AI 手写街机</h1>
+            <p class="modal-sub">你写一个字符，AI 来猜。答对加分，连击翻倍，时间结束前冲刺最高分。</p>
+
+            <div class="mode-grid">
+                <button class="mode-card" data-mode="digit" type="button">
+                    <span class="mode-icon">0–9</span>
+                    <strong>数字关</strong>
+                    <small>只考数字，适合热身</small>
+                </button>
+                <button class="mode-card" data-mode="letter" type="button">
+                    <span class="mode-icon">A–Z</span>
+                    <strong>字母关</strong>
+                    <small>只考大写字母</small>
+                </button>
+                <button class="mode-card" data-mode="mixed" type="button">
+                    <span class="mode-icon">∞</span>
+                    <strong>混合关</strong>
+                    <small>数字 + 字母，地狱难度</small>
+                </button>
+            </div>
+
+            <button class="start-btn" id="startBtn" type="button">开始挑战 →</button>
+            <p class="start-tip">60 秒 · 3 条命 · 连击越高分数越高</p>
+
+            <div class="leaderboard">
+                <p class="leaderboard-title">本机排行榜</p>
+                <div id="leaderboardList" class="leaderboard-list">
+                    <div class="leaderboard-empty">还没有记录，来当第一名。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay hidden" id="gameOverOverlay">
+        <div class="modal over-modal">
+            <p class="modal-kicker">GAME OVER</p>
+            <h2 id="overTitle">挑战结束</h2>
+            <div class="over-score" id="overScore">0</div>
+            <p class="over-sub">最终得分</p>
+            <div class="over-stats">
+                <div><span>答对</span><strong id="overCorrect">0</strong></div>
+                <div><span>最高连击</span><strong id="overCombo">x0</strong></div>
+                <div><span>正确率</span><strong id="overRate">0%</strong></div>
+            </div>
+            <div class="over-actions">
+                <button class="start-btn" id="againBtn" type="button">再来一局</button>
+                <button class="ghost-btn" id="shareBtn" type="button">复制成绩</button>
+            </div>
+            <button class="text-btn" id="homeBtn" type="button">返回模式选择</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <canvas class="confetti" id="confetti"></canvas>
+
+    <script src="{{ url_for('static', filename='game.js') }}"></script>
+</body>
+</html>
